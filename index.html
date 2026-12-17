@@ -727,7 +727,7 @@ const TEAMS={JUN:{label:'Júnior A',head:'Junior'},'2A':{label:'2a Catalana',hea
 const GRP={JUN:'Júnior',JUV:'Juvenil A',SEN:'Sènior'};
 function allP(){return players.concat(extras)}
 function pName(p,t){return t==='2A'&&p.full?p.full:p.name}
-function pool(t){return t==='2A'?active().map(p=>({...p,grp:'JUN'})).concat(extras.filter(x=>x.active!==false).map(x=>({...x,grp:x.team}))):active().map(p=>({...p,grp:'JUN'}))}
+function pool(t){const jun=active().map(p=>({...p,grp:'JUN'})),ex=extras.filter(x=>x.active!==false&&(t==='2A'||x.team==='JUV')).map(x=>({...x,grp:x.team}));return jun.concat(ex)}
 function mTeam(m){return m.team||'JUN'}
 function mList(t){t=t||curT;return (MATCHES.matches||[]).filter(m=>mTeam(m)===t).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1)}
 function defMatch(){const l=mList(),t=todayISO();const n=l.find(m=>m.date>=t);return n?n.id:(l.length?l[l.length-1].id:null)}
@@ -768,7 +768,7 @@ function renderConv(){
   const shown=canEdit?pl:pl.filter(p=>sel.has(p.id));
   let html='',lastG=null;
   shown.forEach((p,k)=>{
-    if(curT==='2A'&&p.grp!==lastG){html+='<li class="ghead">'+GRP[p.grp]+'</li>';lastG=p.grp}
+    if(p.grp!==lastG){html+='<li class="ghead">'+GRP[p.grp]+'</li>';lastG=p.grp}
     const on=sel.has(p.id),isJ=p.grp==='JUN',tm=isJ?trainMarks(m,p.id):[],lw=isJ?lastWhy(m,p.id):null,a=attOf(m.id,p.id);
     html+='<li class="prow"><button class="row" data-c="'+p.id+'" data-k="'+k+'"><span class="n"></span>'+(p.gk?'<span class="gk">P</span>':'')+(lw?'<span class="wtag">'+WHY[lw]+'</span>':'')
       +(isJ?'<span class="tr" title="Entrenos de la semana previa">'+tm.map(x=>'<i class="'+x+'"></i>').join('')+'</span>':'')
